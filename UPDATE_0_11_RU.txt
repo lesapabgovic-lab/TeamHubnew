@@ -1,0 +1,26 @@
+TEAM HUB — BETA 0.11
+
+Главное обновление: подготовка надёжного запуска на Render и настройка постоянного хранилища.
+
+Что изменено:
+- Добавлен Gunicorn для production-запуска Flask.
+- Добавлен render.yaml с командой сборки, запуска и health-check /api/health.
+- Добавлена настройка расположения БД и загрузок через TEAMHUB_DATA_DIR, DATABASE_PATH и UPLOAD_DIR.
+- Production требует постоянный SECRET_KEY из переменных окружения.
+- При COOKIE_CROSS_SITE=1 cookie принудительно получает Secure.
+- Добавлены Referrer-Policy, Permissions-Policy и HSTS для secure-конфигурации.
+- JSON API проверяет, что тело запроса — объект.
+- Пароль при смене ограничен 8–128 символами.
+- Добавлен лимит неудачных входов на IP и удаление старых записей ограничителя.
+- Миграции БД больше не скрывают непредвиденные ошибки.
+
+Настройка Render:
+- Build: pip install -r requirements.txt
+- Start: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 app:app
+- Health check: /api/health
+- Для постоянных данных подключить Persistent Disk к /var/data и установить TEAMHUB_DATA_DIR=/var/data.
+
+Ограничения:
+- render.yaml не подключает диск автоматически. Без Persistent Disk файловая система Render временная.
+- SQLite подходит для одного экземпляра приложения; для горизонтального масштабирования и более серьёзной эксплуатации следует перейти на PostgreSQL.
+- Полные HTTP integration/security-тесты требуют установки зависимостей и запуска Flask test client.
